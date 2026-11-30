@@ -2760,7 +2760,8 @@ async function showResult(data) {
       return String(question.id) === String(item && (item.questionId || item.id) || '');
     });
     const map = q && q._originalToDisplay;
-    if (!map) return item;
+    // Kết quả ngoại tuyến đã dùng nhãn đáp án sau khi đảo, không quy đổi lần nữa.
+    if (!map || offlineModeActive || data.offlinePending) return item;
     const toDisplayKey = function(key) {
       const originalKey = String(key || '').toUpperCase();
       return map[originalKey] || key || '';
