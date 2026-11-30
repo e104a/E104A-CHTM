@@ -2325,6 +2325,8 @@ function shuffleQuestionOptions(question) {
     return {key:newKey, text:option.text};
   });
   q.correct = remapped[oldCorrect] || oldCorrect;
+  // Lưu ánh xạ từ nhãn đáp án gốc sang nhãn mới để chấm điểm/đồng bộ chính xác.
+  q._originalToDisplay = remapped;
   ['A','B','C','D'].forEach(key => { delete q[key]; });
   q.options.forEach(option => { q[option.key] = option.text; });
   return q;
@@ -2343,6 +2345,11 @@ function startQuiz(subjectOverride, modeOverride) {
     offlineModeActive=!!isOffline;
     data = data || {};
     data.questions = Array.isArray(data.questions) ? data.questions.map(normalizeQuestionRecord) : [];
+    // Luyện tập trực tuyến: đảo riêng đáp án từng câu, tuyệt đối không đổi thứ tự câu hỏi.
+    // Bản ngoại tuyến đã đảo trong makeOfflineQuiz nên không đảo lần thứ hai.
+    if (data.mode === 'practice' && !isOffline) {
+      data.questions = data.questions.map(shuffleQuestionOptions);
+    }
     data.total = data.questions.length;
     if (!data.questions.length) { $('homeMessage').textContent='Máy chủ đã trả về bài làm nhưng không có dữ liệu câu hỏi. Vui lòng kiểm tra ngân hàng câu hỏi và triển khai Apps Script.'; return; }
     quizData=data; answers={}; marked={}; currentIndex=0; quizSubmitting=false;
@@ -2667,6 +2674,27 @@ function updateProgress() {
     'Đã trả lời: ' + answered + '/' + quizData.total + ' câu';
 }
 
+/* Quy đổi nhãn đáp án đã đảo về nhãn gốc trước khi gửi máy chủ đồng bộ/chấm điểm. */
+function getOriginalAnswerPayload() {
+  const payload = {};
+  Object.keys(answers || {}).forEach(function(questionId) {
+    const q = (quizData && quizData.questions || []).find(function(item) {
+      return String(item.id) === String(questionId);
+    });
+    const map = q && q._originalToDisplay;
+    if (!map) {
+      payload[questionId] = answers[questionId];
+      return;
+    }
+    const displayKey = String(answers[questionId] || '').toUpperCase();
+    const originalKey = Object.keys(map).find(function(key) {
+      return String(map[key]).toUpperCase() === displayKey;
+    });
+    payload[questionId] = originalKey || answers[questionId];
+  });
+  return payload;
+}
+
 /* NỘP BÀI */
 
 function submitCurrentQuiz(autoSubmit) {
@@ -2677,7 +2705,7 @@ function submitCurrentQuiz(autoSubmit) {
   if(offlineModeActive || !navigator.onLine) {
     finishOfflineAttempt(); return;
   }
-  callServer('submitQuiz',[quizData.sessionId,answers],async function(result){
+  callServer('submitQuiz',[quizData.sessionId,getOriginalAnswerPayload()],async function(result){
     result = result || {};
     // Ghi riêng lượt THI KIỂM TRA ngay khi máy chủ xác nhận nộp bài.
     // Dùng thông tin phiên ở máy khách để không phụ thuộc trường mode/subject từ máy chủ.
@@ -2709,7 +2737,7 @@ async function finishOfflineAttempt() {
     unanswered:details.filter(d=>!d.selected).length,score:score,pass:score>=(offlineBundle&&offlineBundle.passScore||5),details:details,
     offlinePending:true};
   const attempt={attemptId:attemptId,name:quizData.name,subject:quizData.subject,mode:quizData.mode,
-    questionIds:qs.map(q=>String(q.id)),answers:answers,startedAt:quizData.startedAt||new Date().toISOString()};
+    questionIds:qs.map(q=>String(q.id)),answers:getOriginalAnswerPayload(),startedAt:quizData.startedAt||new Date().toISOString()};
   try { await queueOfflineAttempt(attempt); result.syncMessage='Kết quả đã lưu trên thiết bị và sẽ tự động đồng bộ khi có Internet.'; }
   catch(e){result.syncMessage='Không lưu được hàng đợi đồng bộ. Hãy giữ ứng dụng mở và thử lại.';}
   showResult(result);
@@ -2725,7 +2753,21 @@ async function showResult(data) {
   // Giữ nguyên phần dựng giao diện kết quả hiện có bên dưới.
   const sourceQuestions = quizData && Array.isArray(quizData.questions)
     ? quizData.questions : [];
-  const returnedDetails = Array.isArray(data.details) ? data.details : [];
+  const returnedDetails = (Array.isArray(data.details) ? data.details : []).map(function(item) {
+    const q = sourceQuestions.find(function(question) {
+      return String(question.id) === String(item && (item.questionId || item.id) || '');
+    });
+    const map = q && q._originalToDisplay;
+    if (!map) return item;
+    const toDisplayKey = function(key) {
+      const originalKey = String(key || '').toUpperCase();
+      return map[originalKey] || key || '';
+    };
+    return Object.assign({}, item, {
+      selected: toDisplayKey(item && item.selected),
+      correct: toDisplayKey(item && item.correct)
+    });
+  });
   const detailsById = Object.create(null);
   returnedDetails.forEach(function(item) {
     const id = String(item && (item.questionId || item.id) || '');
