@@ -1306,14 +1306,14 @@ body {
           <div class="section-heading"><span class="heading-icon"><svg viewBox="0 0 24 24"><path d="M3 20V12h4v8zM10 20V7h4v13zM17 20V3h4v17z"/></svg></span> THỐNG KÊ TỔNG QUAN</div>
           <div class="aside-stat"><span class="stat-label"><span class="stat-icon"><svg viewBox="0 0 24 24"><path d="m3 6 9-3 9 3-9 3zM3 11l9 3 9-3M3 16l9 3 9-3"/></svg></span><span>Tổng số câu hỏi</span></span><strong id="homeQuestionCount">0</strong></div>
           <div class="aside-stat"><span class="stat-label"><span class="stat-icon"><svg viewBox="0 0 24 24"><path d="M3 5.5A3.5 3.5 0 0 1 6.5 2H21v18H6.5A3.5 3.5 0 0 0 3 23zM3 5.5v17"/></svg></span><span>Số môn học</span></span><strong id="homeSubjectCount">0</strong></div>
-          <div class="aside-stat"><span class="stat-label"><span class="stat-icon"><svg viewBox="0 0 24 24"><path d="M7 3h10l3 3v15H4V3zM8 10h8M8 14h8M8 18h5"/></svg></span><span>Số câu mỗi lượt thi</span></span><strong>30</strong></div>
+          <div class="aside-stat"><span class="stat-label"><span class="stat-icon"><svg viewBox="0 0 24 24"><path d="M7 3h10l3 3v15H4V3zM8 10h8M8 14h8M8 18h5"/></svg></span><span>Số câu mỗi lượt thi</span></span><strong id="homeExamCount">…</strong></div>
         </section>
         <section class="aside-panel notices">
           <div class="section-heading"><span class="heading-icon"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span> THÔNG BÁO</div>
           <p class="notice-item"><span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 12h6l9-7v22l-9-7H4z"/><path d="M23 11c2 2 2 8 0 10M26 7c4 4 4 14 0 18"/></svg></span><span>Mỗi môn học có khu vực luyện tập và thi kiểm tra riêng.</span></p>
           <p class="notice-item"><span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 12h6l9-7v22l-9-7H4z"/><path d="M23 11c2 2 2 8 0 10M26 7c4 4 4 14 0 18"/></svg></span><span>Luyện tập: làm toàn bộ câu hỏi và xem giải thích.</span></p>
-          <p class="notice-item"><span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 12h6l9-7v22l-9-7H4z"/><path d="M23 11c2 2 2 8 0 10M26 7c4 4 4 14 0 18"/></svg></span><span>Thi kiểm tra: chọn ngẫu nhiên 30 câu.</span></p>
-          <p class="notice-item"><span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 12h6l9-7v22l-9-7H4z"/><path d="M23 11c2 2 2 8 0 10M26 7c4 4 4 14 0 18"/></svg></span><span>Thời gian làm bài: 30 phút.</span></p>
+          <p class="notice-item"><span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 12h6l9-7v22l-9-7H4z"/><path d="M23 11c2 2 2 8 0 10M26 7c4 4 4 14 0 18"/></svg></span><span>Thi kiểm tra: chọn ngẫu nhiên <b id="noticeCount">…</b> câu.</span></p>
+          <p class="notice-item"><span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 12h6l9-7v22l-9-7H4z"/><path d="M23 11c2 2 2 8 0 10M26 7c4 4 4 14 0 18"/></svg></span><span>Thời gian làm bài: <b id="noticeMinutes">…</b> phút.</span></p>
         </section>
       </aside>
     </div>
@@ -1323,7 +1323,7 @@ body {
     <select id="subject" class="hidden"></select>
     <div id="practiceCard" class="hidden"></div>
     <div id="examCard" class="hidden"></div>
-    <div id="examOptions" class="hidden"><input id="examCount" type="hidden" value="30"></div>
+    <div id="examOptions" class="hidden"><input id="examCount" type="hidden" value=""></div>
     <select id="examSelect" class="hidden"></select>
     <div class="admin-entry">
       <div><strong>QUẢN TRỊ HỆ THỐNG</strong><p>Chỉ dành cho người được cấp quyền quản trị</p></div>
@@ -1956,6 +1956,10 @@ async function saveOfflineBundle(bundle) {
   const el=document.getElementById('offlineStatus');
   if(el) el.textContent='✓ Đã tải '+bundle.questionCount+' câu hỏi của '+bundle.subjects.length+' môn học để sử dụng ngoại tuyến';
 }
+function offlineExamSettings(bundle) {
+  try { return JSON.parse(localStorage.getItem('e104a.examSettings')) || bundle; }
+  catch (_) { return bundle; }
+}
 async function loadOfflineBundle() {
   if (offlineBundle) return offlineBundle;
   offlineBundle=await offlineGet('bundle');
@@ -2162,6 +2166,14 @@ function uniqueSubjectList(rows) {
     .map(function(item) { return item.subject; });
 }
 
+function showExamSettings(config) {
+  const n = Number(config.examCount) || 30;
+  const minutes = Number(config.examMinutes) || 30;
+  $('homeExamCount').textContent = n;
+  $('noticeCount').textContent = n;
+  $('noticeMinutes').textContent = minutes;
+  $('examCount').value = n;
+}
 function loadApp() {
   setOfflineStatus();
   callServer('getAppData', [], async function(data) {
@@ -2174,6 +2186,7 @@ function loadApp() {
       const option2=document.createElement('option'); option2.value=s.name; option2.textContent=s.name; $('qSubject').appendChild(option2);
     });
     renderSubjectCards(data.subjects || []);
+    showExamSettings(data);
     if ($('homeQuestionCount')) $('homeQuestionCount').textContent=Number(data.questionCount||0).toLocaleString('vi-VN');
     if ($('homeSubjectCount')) $('homeSubjectCount').textContent=(data.subjects||[]).length;
     const examSelect=$('examSelect');
@@ -2186,6 +2199,7 @@ function loadApp() {
     try {
       const bundle=await loadOfflineBundle();
       if(!bundle) throw error;
+      showExamSettings(offlineExamSettings(bundle));
       appData={subjects:bundle.subjects.map(s=>({name:s.name,questionCount:bundle.questions.filter(q=>q.subject===s.name).length})),questionCount:bundle.questionCount,exams:[],examCount:bundle.examCount,examMinutes:bundle.examMinutes};
       $('subject').innerHTML='<option value="">-- Chọn môn học --</option>';
       $('qSubject').innerHTML='';
@@ -2377,7 +2391,7 @@ function startQuiz(subjectOverride, modeOverride) {
   const name=getStudentCode();
   const subject=subjectOverride || $('subject').value;
   const mode=modeOverride || currentMode;
-  const count=mode==='exam' ? 30 : 0;
+  const count = 0; // Máy chủ chọn số câu theo cấu hình hiện hành.
   if(!subject){alert('Không xác định được môn học. Vui lòng tải lại trang.');return;}
   currentMode=mode; $('subject').value=subject;
   $('homeMessage').textContent=mode==='exam'?'Đang tạo bài thi...':'Đang tải câu hỏi...';
@@ -2396,7 +2410,7 @@ function startQuiz(subjectOverride, modeOverride) {
     activeDraftKey = [getStudentCode(), data.subject, data.mode, data.sessionId || data.startedAt || Date.now()].join('|');
     $('homeMessage').textContent='';
     $('quizSubject').textContent=data.subject;
-    $('quizInfo').textContent=data.name+' | '+(data.mode==='practice'?'Luyện tập':'Thi kiểm tra ngẫu nhiên 30 câu')+(isOffline?' | NGOẠI TUYẾN':'');
+    $('quizInfo').textContent=data.name+' | '+(data.mode==='practice'?'Luyện tập':'Thi kiểm tra ngẫu nhiên ' + data.questions.length + ' câu')+(isOffline?' | NGOẠI TUYẾN':'');
     $('totalNumber').textContent=data.total;
     $('timerBox').classList.toggle('hidden',data.mode!=='exam');
     // Bảo đảm vùng chứa câu hỏi được mở trước khi render.
@@ -2430,13 +2444,13 @@ function makeOfflineQuiz(bundle,name,subject,mode,count) {
   let qs=(bundle.questions || []).map(normalizeQuestionRecord).filter(q=>q.subject.trim().toLocaleLowerCase('vi')===target);
   if(!qs.length) throw new Error('Chưa có câu hỏi ngoại tuyến cho môn '+subject+'.');
   if(mode==='exam') {
-    qs=qs.slice().sort(()=>Math.random()-0.5).slice(0,Math.min(count||bundle.examCount||30,qs.length));
+    qs=qs.slice().sort(()=>Math.random()-0.5).slice(0,Math.min(Number(offlineExamSettings(bundle).examCount)||30,qs.length));
   }
   // Mỗi lượt ngoại tuyến đảo đáp án một lần; câu hỏi vẫn giữ nguyên thứ tự
-  // ở luyện tập và vẫn chọn ngẫu nhiên 30 câu ở chế độ kiểm tra.
+  // ở luyện tập và chọn ngẫu nhiên theo cấu hình ở chế độ kiểm tra.
   const preparedQuestions = qs.map(q => shuffleQuestionOptions(q));
   return {sessionId:'OFFLINE-'+Date.now(),name:name,subject:subject,mode:mode,total:preparedQuestions.length,
-    minutes:mode==='exam'?(bundle.examMinutes||30):0,questions:preparedQuestions.map(q=>({
+    minutes:mode==='exam'?(Number(offlineExamSettings(bundle).examMinutes)||30):0,questions:preparedQuestions.map(q=>({
       id:q.id,question:q.question,options:q.options,correct:q.correct,explanation:q.explanation,
       _originalToDisplay:q._originalToDisplay || null
     })),startedAt:new Date().toISOString(),offline:true};
