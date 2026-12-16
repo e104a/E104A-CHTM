@@ -1251,10 +1251,26 @@ body {
 .answer-feedback-message.is-wrong small{color:#d83b42}
 @keyframes answerFeedbackPop{0%{opacity:0;transform:translateY(18px) scale(.55)}22%{opacity:1;transform:translateY(0) scale(1.12)}40%{transform:scale(1)}100%{opacity:0;transform:translateY(-10px) scale(.96)}}
 @media(prefers-reduced-motion:reduce){.answer-firework-particle,.answer-feedback-message{animation-duration:1ms!important}}
-#mixStart{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:16px 22px;background:linear-gradient(110deg,#064337,#11634a);border:1px solid #d6b361;color:#fff9e2;border-radius:14px;cursor:pointer;font-family:inherit;font-weight:600;font-size:16px}
-#mixStart strong{color:#ffe396;font-size:22px}
+#mixStart{
+ grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+ padding:14px 21px;margin:0 0 6px;min-width:0;cursor:pointer;font-family:inherit;font-weight:600;
+ border:2px solid #eaca78;border-top-color:#ffecad;border-bottom-color:#bd9039;border-radius:15px;
+ background:radial-gradient(ellipse at 22% 0,#ffffff1c,transparent 62%),linear-gradient(175deg,#dc3436,#b31019 55%,#890918);
+ color:#fff9e2;text-shadow:0 1px 2px #580510;
+ --edge:5px;--shade:8px;
+ box-shadow:inset 0 2px 1px #ffffff42,inset 0 -3px 4px #52030a66,0 var(--edge) 0 #680611,0 var(--shade) 10px #50071042;
+ transition:transform .14s ease,box-shadow .14s ease,filter .14s ease;
+}
+#mixStart strong{color:#ffe59a;font-size:22px;text-shadow:0 1px 0 #865d1a,0 2px 3px #49050c}
+#mixStart small{text-shadow:0 1px 2px #49050c}
+#mixStart svg{filter:drop-shadow(0 2px 1px #49050c80)}
 #mixStart span{font-size:16px}
-#mixStart:hover{filter:brightness(1.12)}
+#mixStart:focus-visible{outline:3px solid #950d16;outline-offset:5px}
+@media(hover:hover){#mixStart:hover{transform:translateY(-2px);--edge:7px;--shade:10px;filter:brightness(1.08)}}
+#mixStart:active{transform:translateY(4px);--edge:1px;--shade:2px;filter:brightness(.98)}
+@media(max-width:540px){#mixStart{padding:12px;justify-content:center;text-align:center}#mixStart strong{justify-content:center;font-size:20px}#mixStart span{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#mixStart{transition:none}#mixStart:hover,#mixStart:active{transform:none}}
+
 #mixTop{margin:12px 0 16px;padding:6px 14px;background:#fffdf5;color:#104d3d;border:1px solid #d8bd78;border-radius:14px}
 #mixTop>div{display:flex;gap:10px;align-items:center;padding:9px 0;flex-wrap:wrap}
 #mixTop>div+div{border-top:1px solid #e2d6b6}
@@ -1379,7 +1395,7 @@ body {
     </nav>
 
     <div style="display:flex;justify-content:flex-end;margin:10px 0 14px;">
-      <button type="button" id="updateAppButton" class="secondary-button" onclick="updateAppVersion()" style="font-weight:800;border:1px solid #0b5ed7;background:#0d6efd;color:#ffffff;">↻ CẬP NHẬT PHIÊN BẢN MỚI</button>
+      <button type="button" id="updateAppButton" onclick="updateAppVersion(this)" title="Cập nhật phiên bản và dữ liệu" aria-label="Cập nhật phiên bản và dữ liệu" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:46px;min-height:46px;padding:6px 9px;border-radius:24px;border:1px solid #d3a841;background:linear-gradient(145deg,#12664e,#04392e);box-shadow:inset 0 0 0 2px #ffffff12,0 2px 5px #092e242b;cursor:pointer"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><g stroke="#ffe398" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13A11.5 11.5 0 0 1 26 10L26 4M26 10H20"/><path d="M27 19A11.5 11.5 0 0 1 6 22V28M6 22H12"/></g><path fill="#ffc74a" d="M16 10.5 17.5 14l3.9.4-2.9 2.7.9 3.9-3.4-2-3.4 2 .9-3.9-2.9-2.7 3.9-.4Z"/></svg><span id="updateLamp" aria-hidden="true" style="display:none;line-height:0;padding-left:6px;border-left:1px solid #f8db7566;filter:drop-shadow(0 0 4px #ffd630bb)"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="30" viewBox="0 0 32 34" fill="none" aria-hidden="true"><g stroke="#ffe879" stroke-width="2.2" stroke-linecap="round"><path d="M16 2V5M5 6l2.4 2.4M27 6l-2.4 2.4M2 16h3M27 16h3M5 25l2-2M27 25l-2-2"/></g><path d="M12 25C12 21 8 21 8 15.8a8 8 0 1 1 16 0C24 21 20 21 20 25Z" fill="#ffcf31" stroke="#fff5ae" stroke-width="1.5"/><path d="M16 24v-6l-3-3m3 3 3-3M13 28h6m-5 3h4" stroke="#fffbe1" stroke-width="2" stroke-linecap="round"/></svg></span></button>
     </div>
 
     <div class="home-layout">
@@ -1853,106 +1869,61 @@ function showSection(id) {
   window.scrollTo(0, 0);
 }
 
-/* KIỂM TRA PHIÊN BẢN MÃ NGUỒN TRÊN GITHUB PAGES */
-const E104A_BUILD_ID = '20261128-1830';
-let e104aVersionCheckRunning = false;
-let e104aUpdateNoticeShown = false;
-let e104aDataFingerprint = null;
-let e104aDataBaselineReady = false;
-let e104aDataCheckRunning = false;
-
-function showE104AUpdateNotice(reason) {
-  if (e104aUpdateNoticeShown) return;
+const releaseId = '20261216-2314';
+const revisionKey = 'E104A_ADMIN_REVISION_V2';
+let loadedRevision = '', pendingRevision = '', revisionBusy = false, releaseBusy = false;
+function lightUpdate(reason) {
   const button = document.getElementById('updateAppButton');
-  if (!button) return;
-  e104aUpdateNoticeShown = true;
-  button.textContent = '⚠ CÓ CẬP NHẬT - NHẤN ĐỂ TẢI LẠI';
-  button.style.background = '#f59e0b';
-  button.style.borderColor = '#d97706';
-  button.style.color = '#111827';
-  button.style.boxShadow = '0 0 0 3px rgba(245,158,11,.22)';
-  button.title = reason || 'Phát hiện phiên bản phần mềm hoặc dữ liệu đã thay đổi.';
+  document.getElementById('updateLamp').style.display = 'inline-block';
+  button.title = reason + ' Bấm để cập nhật.';
+  button.setAttribute('aria-label', button.title);
 }
-
-function stableE104AString(value) {
-  if (value === null || typeof value !== 'object') return JSON.stringify(value);
-  if (Array.isArray(value)) return '[' + value.map(stableE104AString).join(',') + ']';
-  return '{' + Object.keys(value).sort().map(function(key) {
-    return JSON.stringify(key) + ':' + stableE104AString(value[key]);
-  }).join(',') + '}';
+function rememberRefresh(){
+  try { sessionStorage.setItem(revisionKey, 'refresh'); } catch(e) {}
 }
-
-function checkAppDataChanges() {
-  if (!navigator.onLine || e104aUpdateNoticeShown || e104aDataCheckRunning) return;
-  e104aDataCheckRunning = true;
-  // Đọc mã phiên bản dữ liệu dùng chung từ Apps Script.
-  // localStorage giúp phát hiện thay đổi kể cả khi máy vừa mở lại ứng dụng.
-  callServer('getDataRevision', [], function(revision) {
-    const currentRevision = String(revision == null ? '' : revision);
-    if (!currentRevision) {
-      e104aDataCheckRunning = false;
-      return;
-    }
-    let previousRevision = '';
-    try { previousRevision = String(localStorage.getItem('E104A_DATA_REVISION') || ''); } catch (e) {}
-    if (!previousRevision) {
-      try { localStorage.setItem('E104A_DATA_REVISION', currentRevision); } catch (e) {}
-    } else if (previousRevision !== currentRevision) {
-      // Ghi nhận revision mới ngay khi phát hiện để sau khi người dùng tải lại
-      // không bị lặp cảnh báo với cùng một thay đổi.
-      try { localStorage.setItem('E104A_DATA_REVISION', currentRevision); } catch (e) {}
-      showE104AUpdateNotice('Dữ liệu môn học, câu hỏi, đề thi, cấu hình hoặc kết quả thi đã thay đổi. Nhấn để tải lại dữ liệu mới nhất.');
-    }
-    e104aDataCheckRunning = false;
-  }, function(error) {
-    console.warn('Không kiểm tra được phiên bản dữ liệu:', error);
-    e104aDataCheckRunning = false;
-  }, 30000);
-}
-
-async function checkAppSourceUpdate() {
-  const button = document.getElementById('updateAppButton');
-  if (!button || !navigator.onLine || e104aVersionCheckRunning || e104aUpdateNoticeShown) return;
-  e104aVersionCheckRunning = true;
+function initRevision(data){
+  const rev = String(data.adminRevision || '');
+  if (!rev || loadedRevision) return;
+  loadedRevision = rev;
   try {
-    const response = await fetch('./version.json?check=' + Date.now(), {
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache' }
-    });
-    if (response.ok) {
-      const remote = await response.json();
-      if (remote && String(remote.buildId || '') && String(remote.buildId) !== E104A_BUILD_ID) {
-        showE104AUpdateNotice('Đã phát hiện phiên bản phần mềm mới trên máy chủ.');
-        return;
-      }
+    const last = localStorage.getItem(revisionKey);
+    const refresh = sessionStorage.getItem(revisionKey);
+    sessionStorage.removeItem(revisionKey);
+    if (!last || refresh) localStorage.setItem(revisionKey, rev);
+    else if (last !== rev) lightUpdate('Admin đã chỉnh sửa dữ liệu.');
+  } catch(e) {}
+}
+function checkAppDataChanges(){
+  if (!navigator.onLine || document.hidden || revisionBusy || pendingRevision || !loadedRevision) return;
+  revisionBusy = true;
+  callServer('getDataRevision', [], function(rev){
+    revisionBusy=false;
+    if(rev && String(rev)!==loadedRevision){
+      pendingRevision=String(rev);
+      lightUpdate('Admin đã chỉnh sửa dữ liệu.');
     }
-  } catch (error) {
-    console.warn('Không kiểm tra được phiên bản mới:', error);
-  } finally {
-    e104aVersionCheckRunning = false;
-  }
+  },function(){revisionBusy=false;});
 }
-
-function runE104AAutoUpdateChecks() {
-  checkAppSourceUpdate();
-  checkAppDataChanges();
+async function checkAppSourceUpdate(){
+  if (!navigator.onLine || document.hidden || releaseBusy) return;
+  releaseBusy=true;
+  try {
+    const res=await fetch('./version.json?check='+Date.now(),{cache:'no-store'});
+    if(res.ok){
+      const remote=await res.json();
+      if(remote && String(remote.buildId || '') > releaseId) lightUpdate('Đã có phiên bản mới.');
+    }
+  } catch(e) {} finally { releaseBusy=false; }
 }
-function startAppVersionAutoCheck() {
+function runE104AAutoUpdateChecks(){checkAppSourceUpdate();checkAppDataChanges();}
+function startAppVersionAutoCheck(){
   runE104AAutoUpdateChecks();
-  // Kiểm tra dữ liệu rất nhẹ qua mã phiên bản máy chủ mỗi 3 giây.
-  if (!window.e104aDataRevisionTimer) {
-    window.e104aDataRevisionTimer = setInterval(checkAppDataChanges, 3000);
-  }
-  // Phiên bản giao diện GitHub chỉ cần kiểm tra mỗi 10 giây.
-  if (!window.e104aSourceVersionTimer) {
-    window.e104aSourceVersionTimer = setInterval(checkAppSourceUpdate, 10000);
-  }
+  setInterval(checkAppDataChanges,3000);
+  setInterval(checkAppSourceUpdate,10000);
 }
-window.addEventListener('online', runE104AAutoUpdateChecks);
-window.addEventListener('focus', runE104AAutoUpdateChecks);
-document.addEventListener('visibilitychange', function() {
-  if (!document.hidden) runE104AAutoUpdateChecks();
-});
+window.addEventListener('online',runE104AAutoUpdateChecks);
+window.addEventListener('focus',runE104AAutoUpdateChecks);
+document.addEventListener('visibilitychange',runE104AAutoUpdateChecks);
 
 /* KHỞI TẠO */
 
@@ -2275,6 +2246,7 @@ function loadApp() {
   setOfflineStatus();
   callServer('getAppData', [], async function(data) {
     data = Object.assign({}, data, {subjects: uniqueSubjectList(data && data.subjects)});
+    initRevision(data);
     appData = data;
     $('subject').innerHTML = '<option value="">-- Chọn môn học --</option>';
     $('qSubject').innerHTML = '';
@@ -3380,9 +3352,9 @@ async function showHistory() {
 /* CẬP NHẬT PHIÊN BẢN MỚI TRÊN GITHUB PAGES */
 async function updateAppVersion() {
   const button = document.getElementById('updateAppButton');
-  const originalText = button ? button.textContent : '↻ CẬP NHẬT PHIÊN BẢN MỚI';
+
   if (!confirm('Ứng dụng sẽ tải lại phiên bản mới nhất. Tiến độ bài đang làm sẽ được lưu trên thiết bị. Bạn có muốn tiếp tục?')) return;
-  if (button) { button.disabled = true; button.textContent = 'ĐANG KIỂM TRA CẬP NHẬT...'; }
+  if (button) { button.disabled = true; button.setAttribute('aria-busy','true'); }
   try {
     if (!navigator.onLine) throw new Error('Thiết bị đang ngoại tuyến. Hãy kết nối Internet rồi thử lại.');
     if ('serviceWorker' in navigator) {
@@ -3393,13 +3365,13 @@ async function updateAppVersion() {
       const keys = await caches.keys();
       await Promise.all(keys.filter(key => key.startsWith('e104a-shell-')).map(key => caches.delete(key)));
     }
-    if (button) button.textContent = 'ĐANG TẢI PHIÊN BẢN MỚI...';
+    rememberRefresh();
     const freshUrl = new URL('./', location.href);
     freshUrl.searchParams.set('app_update', String(Date.now()));
     location.replace(freshUrl.href);
   } catch (error) {
     alert('Không cập nhật được phiên bản mới: ' + (error && error.message ? error.message : error));
-    if (button) { button.disabled = false; button.textContent = originalText; }
+    if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
   }
 }
 
