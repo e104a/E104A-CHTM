@@ -1361,6 +1361,16 @@ body {
  #quiz.mixed #mixTop strong{margin:0 0 2px}
  #quiz.mixed #mixTop button{min-height:26px}
 }
+#bankPicker{position:fixed;inset:0;margin:auto;width:min(440px,92vw);padding:0 16px 16px;background:#fffcf3;color:#183e31;border:2px solid #d6b15d;border-radius:16px;box-shadow:0 14px 60px #001f1970;font-family:inherit;box-sizing:border-box}
+#bankPicker::backdrop{background:#001b18a6}
+#bankPicker header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 -16px;padding:12px 16px;background:linear-gradient(120deg,#064537,#08704e)}
+#bankPicker h2{margin:0;font-size:20px;color:#ffe598;overflow-wrap:anywhere}
+#bankPicker header button{padding:0;background:transparent;color:white;font-size:26px;border:0;width:34px;height:34px}
+#bankPicker p{font-size:16px;margin:15px 0 9px}
+#bankPicker .bankChoice{display:block;width:100%;text-align:left;border-radius:11px;border:1px solid #c5b789;background:white;color:#064537;white-space:normal;padding:14px;margin:9px 0 0;font-family:inherit;cursor:pointer}
+#bankPicker strong{display:block;font-size:19px}
+#bankPicker span{display:block;margin-top:4px;font-size:15px;font-weight:400;color:#314c43;line-height:1.35}
+#bankPicker .bankChoice:hover,#bankPicker .bankChoice:focus-visible{outline:2px solid #127251;background:#eff9f2}
 </style>
 </head>
 <body>
@@ -1421,7 +1431,7 @@ body {
         <section class="aside-panel notices">
           <div class="section-heading"><span class="heading-icon"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span> THÔNG BÁO</div>
           <p class="notice-item"><span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 12h6l9-7v22l-9-7H4z"/><path d="M23 11c2 2 2 8 0 10M26 7c4 4 4 14 0 18"/></svg></span><span>Mỗi môn học có khu vực luyện tập và thi kiểm tra riêng.</span></p>
-          <p class="notice-item"><span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 12h6l9-7v22l-9-7H4z"/><path d="M23 11c2 2 2 8 0 10M26 7c4 4 4 14 0 18"/></svg></span><span>Luyện tập: làm toàn bộ câu hỏi và xem giải thích.</span></p>
+          <p class="notice-item"><span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 12h6l9-7v22l-9-7H4z"/><path d="M23 11c2 2 2 8 0 10M26 7c4 4 4 14 0 18"/></svg></span><span>Luyện tập: chọn bộ 140 câu hoặc toàn bộ câu hỏi và xem giải thích.</span></p>
           <p class="notice-item"><span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 12h6l9-7v22l-9-7H4z"/><path d="M23 11c2 2 2 8 0 10M26 7c4 4 4 14 0 18"/></svg></span><span>Thi kiểm tra: chọn ngẫu nhiên <b id="noticeCount">…</b> câu.</span></p>
           <p class="notice-item"><span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 12h6l9-7v22l-9-7H4z"/><path d="M23 11c2 2 2 8 0 10M26 7c4 4 4 14 0 18"/></svg></span><span>Thời gian làm bài: <b id="noticeMinutes">…</b> phút.</span></p>
         </section>
@@ -1869,7 +1879,7 @@ function showSection(id) {
   window.scrollTo(0, 0);
 }
 
-const releaseId = '20261216-2314';
+const releaseId = '20261217-1510';
 const revisionKey = 'E104A_ADMIN_REVISION_V2';
 let loadedRevision = '', pendingRevision = '', revisionBusy = false, releaseBusy = false;
 function lightUpdate(reason) {
@@ -2144,7 +2154,8 @@ async function resumeSavedDraft(key) {
   offlineModeActive = !!draft.offline;
   quizSubmitting = false;
   $('quizSubject').textContent = quizData.subject;
-  $('quizInfo').textContent = (quizData.name || getStudentCode()) + ' | ' + (quizData.mode === 'practice' ? 'Luyện tập' : 'Thi kiểm tra') + ' | Tiếp tục bài đã lưu';
+  $('quizInfo').textContent = (quizData.name || getStudentCode()) + ' | ' + (quizData.mode === 'practice' ? 'Luyện tập' : 'Thi kiểm tra') + ' | Tiếp tục bài đã lưu'; 
+    if (quizData.bankScope) $('quizInfo').textContent += quizData.bankScope === 'first140' ? ' · Bộ 140 câu' : ' · Toàn bộ câu hỏi';
   $('totalNumber').textContent = quizData.total;
   $('timerBox').classList.toggle('hidden', quizData.mode !== 'exam');
   if (quizData.mode === 'exam') {
@@ -2366,7 +2377,8 @@ function renderSubjectCards(subjects) {
   title.style.cssText = 'display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 10px';
   title.insertAdjacentHTML('afterbegin', '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 36 36" aria-hidden="true" focusable="false" style="flex:none"><rect x="4" y="5" width="19" height="25" rx="3" transform="rotate(-10 13 18)" fill="#f9c951" stroke="#ffe8a4"/><rect x="9" y="3" width="20" height="26" rx="3" fill="#fffbea" stroke="#10543e" stroke-width="1.5"/><path d="M14 9h10M14 14h8M14 19h4" stroke="#10543e" stroke-width="2" stroke-linecap="round"/><circle cx="26" cy="25" r="9" fill="#ffcf55" stroke="#07513d" stroke-width="1.5"/><path d="m21.7 25 3 3 5.5-6" fill="none" stroke="#064638" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>');
   const info = document.createElement('span');
-  info.textContent = subjects.length + ' môn × 40 câu · ' + (40 * subjects.length) + ' câu · ' +
+  const perSubject = Number(appData && appData.examCount) || 30;
+  info.textContent = subjects.length + ' môn × ' + perSubject + ' câu · ' + (perSubject * subjects.length) + ' câu · ' +
     (subjects.length * (Number(appData && appData.examMinutes) || 30)) + ' phút';
   mix.append(title, info);
   mix.onclick = () => startQuiz('Thi tổ hợp', 'exam', true);
@@ -2473,7 +2485,38 @@ function shuffleQuestionOptions(question) {
 }
 
 /* BẮT ĐẦU BÀI THEO MÔN ĐƯỢC CHỌN */
-function startQuiz(subjectOverride, modeOverride, combined = false) {
+function chooseQuestionBank(subject, mode, combined) {
+  const practice = mode === 'practice';
+  const n = Number(appData && appData.examCount) || 30;
+  const dlg = document.createElement('dialog');
+  dlg.id = 'bankPicker';
+  dlg.setAttribute('aria-labelledby','bankPickerTitle');
+  dlg.innerHTML = '<header><h2 id="bankPickerTitle"></h2><button type="button" aria-label="Đóng">×</button></header><p>Chọn phạm vi câu hỏi</p>';
+  dlg.querySelector('h2').textContent = combined ? 'Thi tổ hợp' : (practice?'Luyện tập · ':'Kiểm tra · ') + subject;
+  dlg.querySelector('button').onclick = () => dlg.close();
+  dlg.onclose = () => dlg.remove();
+  for (const limited of [true,false]) {
+    const b = document.createElement('button');
+    b.type='button';
+    b.className='bankChoice';
+    const title=document.createElement('strong'), note=document.createElement('span');
+    title.textContent=limited?'Bộ 140 câu':'Toàn bộ câu hỏi';
+    note.textContent=practice ? (limited?'Làm 140 câu đầu theo thứ tự của môn.':'Làm tất cả câu hỏi của môn theo thứ tự.')
+      : 'Chọn ngẫu nhiên ' + n + ' câu' + (combined?' mỗi môn':'') +
+        (limited?' trong 140 câu đầu.':' từ toàn bộ ngân hàng.');
+    b.append(title,note);
+    b.onclick=()=>{
+      dlg.close();
+      startQuiz(subject,mode,combined,limited?'first140':'all');
+    };
+    dlg.append(b);
+  }
+  document.body.append(dlg);
+  dlg.showModal();
+}
+
+function startQuiz(subjectOverride, modeOverride, combined = false, bankScope) {
+  if (!bankScope) return chooseQuestionBank(subjectOverride,modeOverride,combined);
   const name=getStudentCode();
   const subject=subjectOverride || $('subject').value;
   const mode=modeOverride || currentMode;
@@ -2496,7 +2539,8 @@ function startQuiz(subjectOverride, modeOverride, combined = false) {
     activeDraftKey = [getStudentCode(), data.subject, data.mode, data.sessionId || data.startedAt || Date.now()].join('|');
     $('homeMessage').textContent='';
     $('quizSubject').textContent=data.subject;
-    $('quizInfo').textContent=data.name+' | '+(data.mode==='practice'?'Luyện tập':'Thi kiểm tra ngẫu nhiên ' + data.questions.length + ' câu')+(isOffline?' | NGOẠI TUYẾN':'');
+    $('quizInfo').textContent=data.name+' | '+(data.mode==='practice'?'Luyện tập':'Thi kiểm tra ngẫu nhiên ' + data.questions.length + ' câu')+(isOffline?' | NGOẠI TUYẾN':''); 
+    if (quizData.bankScope) $('quizInfo').textContent += quizData.bankScope === 'first140' ? ' · Bộ 140 câu' : ' · Toàn bộ câu hỏi';
     $('totalNumber').textContent=data.total;
     $('timerBox').classList.toggle('hidden',data.mode!=='exam');
     // Bảo đảm vùng chứa câu hỏi được mở trước khi render.
@@ -2511,33 +2555,36 @@ function startQuiz(subjectOverride, modeOverride, combined = false) {
     saveCurrentDraft();
   };
   if(navigator.onLine){
-    callServer('startQuiz',[{name:name,subject:subject,mode:mode,combined:combined,count:count,examId:''}],function(data){
+    callServer('startQuiz',[{name:name,subject:subject,mode:mode,combined:combined,bankScope:bankScope,count:count,examId:''}],function(data){
       data.startedAt=new Date().toISOString();
       begin(data,false);
     },async function(error){
       if(combined){ $('homeMessage').textContent=error.message || 'Không tạo được đề tổ hợp.'; return; }
-      try { const b=await loadOfflineBundle(); if(!b) throw error; begin(makeOfflineQuiz(b,name,subject,mode,count),true); }
+      try { const b=await loadOfflineBundle(); if(!b) throw error; begin(makeOfflineQuiz(b,name,subject,mode,count,bankScope),true); }
       catch(e){$('homeMessage').textContent='Không thể kết nối máy chủ và chưa có dữ liệu ngoại tuyến cho môn này.';}
     });
   } else {
     if(combined){ $('homeMessage').textContent='Cần Internet để xác nhận các môn đang mở khóa.'; return; }
     loadOfflineBundle().then(b=>{
       if(!b) throw new Error('Chưa tải ngân hàng câu hỏi.');
-      begin(makeOfflineQuiz(b,name,subject,mode,count),true);
+      begin(makeOfflineQuiz(b,name,subject,mode,count,bankScope),true);
     }).catch(e=>{$('homeMessage').textContent=e.message||'Chưa có dữ liệu ngoại tuyến.';});
   }
 }
-function makeOfflineQuiz(bundle,name,subject,mode,count) {
+function makeOfflineQuiz(bundle,name,subject,mode,count,bankScope) {
   const target = String(subject || '').trim().toLocaleLowerCase('vi');
-  let qs=(bundle.questions || []).map(normalizeQuestionRecord).filter(q=>q.subject.trim().toLocaleLowerCase('vi')===target);
+  const rank=q=>Number(q.practiceOrder || q.PRACTICE_ORDER)>0 ? Number(q.practiceOrder || q.PRACTICE_ORDER) : Infinity;
+  let qs=(bundle.questions || []).slice().sort((a,b)=>rank(a)-rank(b)).map(normalizeQuestionRecord).filter(q=>q.subject.trim().toLocaleLowerCase('vi')===target);
+  if(bankScope==='first140') qs=qs.slice(0,140);
   if(!qs.length) throw new Error('Chưa có câu hỏi ngoại tuyến cho môn '+subject+'.');
   if(mode==='exam') {
-    qs=qs.slice().sort(()=>Math.random()-0.5).slice(0,Math.min(Number(offlineExamSettings(bundle).examCount)||30,qs.length));
+    for(let i=qs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]];}
+    qs=qs.slice(0,Number(offlineExamSettings(bundle).examCount)||30);
   }
   // Mỗi lượt ngoại tuyến đảo đáp án một lần; câu hỏi vẫn giữ nguyên thứ tự
   // ở luyện tập và chọn ngẫu nhiên theo cấu hình ở chế độ kiểm tra.
   const preparedQuestions = qs.map(q => shuffleQuestionOptions(q));
-  return {sessionId:'OFFLINE-'+Date.now(),name:name,subject:subject,mode:mode,total:preparedQuestions.length,
+  return {bankScope:bankScope,sessionId:'OFFLINE-'+Date.now(),name:name,subject:subject,mode:mode,total:preparedQuestions.length,
     minutes:mode==='exam'?(Number(offlineExamSettings(bundle).examMinutes)||30):0,questions:preparedQuestions.map(q=>({
       id:q.id,question:q.question,options:q.options,correct:q.correct,explanation:q.explanation,
       _originalToDisplay:q._originalToDisplay || null
@@ -2791,9 +2838,9 @@ function toggleMark() {
 }
 
 function fillMixDetails(result) {
-  if (!quizData.groups || !quizData.groups.length) return;
   (result.details || []).forEach((detail,i) => {
     const q = quizData.questions[i];
+    if (!q) return;
     detail.question = q.question;
     detail.options = q.options;
   });
@@ -2971,6 +3018,10 @@ function updateProgress() {
 }
 
 /* Quy đổi nhãn đáp án đã đảo về nhãn gốc trước khi gửi máy chủ đồng bộ/chấm điểm. */
+function packQuizAnswers() {
+  const original = getOriginalAnswerPayload();
+  return quizData.questions.map(q=>original[q.id]||'-').join('');
+}
 function getOriginalAnswerPayload() {
   const payload = {};
   Object.keys(answers || {}).forEach(function(questionId) {
@@ -3009,7 +3060,7 @@ function submitCurrentQuiz(autoSubmit) {
   if(offlineModeActive || !navigator.onLine) {
     finishOfflineAttempt(); return;
   }
-  callServer('submitQuiz',[quizData.sessionId,mixed ? quizData.questions.map(q=>answers[q.id]||"-").join("") : getOriginalAnswerPayload()],async function(result){
+  callServer('submitQuiz',[quizData.sessionId,packQuizAnswers()],async function(result){
     result = result || {};
     // Ghi riêng lượt THI KIỂM TRA ngay khi máy chủ xác nhận nộp bài.
     // Dùng thông tin phiên ở máy khách để không phụ thuộc trường mode/subject từ máy chủ.
