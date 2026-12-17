@@ -1879,7 +1879,7 @@ function showSection(id) {
   window.scrollTo(0, 0);
 }
 
-const releaseId = '20261217-1910';
+const releaseId = '20261217-1951';
 const revisionKey = 'E104A_ADMIN_REVISION_V2';
 let loadedRevision = '', pendingRevision = '', revisionBusy = false, releaseBusy = false;
 function lightUpdate(reason) {
@@ -2421,9 +2421,10 @@ function renderSubjectCards(subjects) {
     const download = document.createElement('button');
     download.type = 'button';
     download.className = 'subject-action download';
+    download.setAttribute('aria-haspopup', 'dialog');
     download.textContent = 'TẢI TÀI LIỆU WORD';
     download.style.cssText = 'grid-column:1/-1;background:#fff4d6;color:#000000;border:1px solid #d8b45b;';
-    download.addEventListener('click', () => downloadSubjectWord(subject.name, download));
+    download.addEventListener('click', () => chooseQuestionBank(subject.name, 'word', false, download));
     body.append(desc, count, practice, exam, download);
     card.append(top, body);
     box.appendChild(card);
@@ -4580,4 +4581,3 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
-s
