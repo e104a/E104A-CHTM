@@ -1,4 +1,4 @@
-const CACHE_NAME = 'e104a-shell-v27';
+const CACHE_NAME = 'e104a-shell-v28';
 const APP_SHELL = [
   './',
   './index.html',
