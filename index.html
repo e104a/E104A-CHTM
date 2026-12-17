@@ -1879,7 +1879,7 @@ function showSection(id) {
   window.scrollTo(0, 0);
 }
 
-const releaseId = '20261217-1510';
+const releaseId = '20261217-1910';
 const revisionKey = 'E104A_ADMIN_REVISION_V2';
 let loadedRevision = '', pendingRevision = '', revisionBusy = false, releaseBusy = false;
 function lightUpdate(reason) {
@@ -2328,11 +2328,13 @@ function getStudentCode() {
 
 
 /* TẢI TÀI LIỆU ÔN TẬP DẠNG WORD (.docx) */
-function downloadSubjectWord(subjectName, button) {
+function downloadSubjectWord(subjectName, button, bankScope) {
+  if (!bankScope) return chooseQuestionBank(subjectName, 'word', false, button);
   const oldText = button ? button.textContent : '';
   if (button) { button.disabled = true; button.textContent = 'ĐANG TẠO FILE DOCX...'; }
-  callServer('getSubjectDocument', [subjectName], function(data) {
+  callServer('getSubjectDocument', [subjectName, bankScope], function(data) {
     try {
+      if (bankScope === 'first140' && data && data.bankScope !== bankScope) throw new Error('Vui lòng cập nhật phiên bản Apps Script để tải Bộ 140 câu.');
       if (!data || !data.base64) throw new Error('Máy chủ không trả về tệp DOCX.');
       const binary = atob(data.base64);
       const bytes = new Uint8Array(binary.length);
@@ -2485,14 +2487,15 @@ function shuffleQuestionOptions(question) {
 }
 
 /* BẮT ĐẦU BÀI THEO MÔN ĐƯỢC CHỌN */
-function chooseQuestionBank(subject, mode, combined) {
+function chooseQuestionBank(subject, mode, combined, downloadButton) {
+  const word = mode === 'word';
   const practice = mode === 'practice';
   const n = Number(appData && appData.examCount) || 30;
   const dlg = document.createElement('dialog');
   dlg.id = 'bankPicker';
   dlg.setAttribute('aria-labelledby','bankPickerTitle');
   dlg.innerHTML = '<header><h2 id="bankPickerTitle"></h2><button type="button" aria-label="Đóng">×</button></header><p>Chọn phạm vi câu hỏi</p>';
-  dlg.querySelector('h2').textContent = combined ? 'Thi tổ hợp' : (practice?'Luyện tập · ':'Kiểm tra · ') + subject;
+  dlg.querySelector('h2').textContent = word ? 'Tải tài liệu Word · ' + subject : combined ? 'Thi tổ hợp' : (practice?'Luyện tập · ':'Kiểm tra · ') + subject;
   dlg.querySelector('button').onclick = () => dlg.close();
   dlg.onclose = () => dlg.remove();
   for (const limited of [true,false]) {
@@ -2501,12 +2504,13 @@ function chooseQuestionBank(subject, mode, combined) {
     b.className='bankChoice';
     const title=document.createElement('strong'), note=document.createElement('span');
     title.textContent=limited?'Bộ 140 câu':'Toàn bộ câu hỏi';
-    note.textContent=practice ? (limited?'Làm 140 câu đầu theo thứ tự của môn.':'Làm tất cả câu hỏi của môn theo thứ tự.')
+    note.textContent=word ? (limited?'Tải tối đa 140 câu đầu theo thứ tự luyện tập.':'Tải tất cả câu hỏi đang mở của môn này.') : practice ? (limited?'Làm 140 câu đầu theo thứ tự của môn.':'Làm tất cả câu hỏi của môn theo thứ tự.')
       : 'Chọn ngẫu nhiên ' + n + ' câu' + (combined?' mỗi môn':'') +
         (limited?' trong 140 câu đầu.':' từ toàn bộ ngân hàng.');
     b.append(title,note);
     b.onclick=()=>{
       dlg.close();
+      if (word) return downloadSubjectWord(subject, downloadButton, limited?'first140':'all');
       startQuiz(subject,mode,combined,limited?'first140':'all');
     };
     dlg.append(b);
@@ -4576,3 +4580,4 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+s
