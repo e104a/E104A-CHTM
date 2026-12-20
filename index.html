@@ -1879,7 +1879,7 @@ function showSection(id) {
   window.scrollTo(0, 0);
 }
 
-const releaseId = '20261217-1951';
+const releaseId = '20261220-2110';
 const revisionKey = 'E104A_ADMIN_REVISION_V2';
 let loadedRevision = '', pendingRevision = '', revisionBusy = false, releaseBusy = false;
 function lightUpdate(reason) {
@@ -2842,7 +2842,70 @@ function toggleMark() {
   renderQuestion(false);
 }
 
+function combinedGrades(data) {
+  const details=data.details || [];
+  if (!details.length || details.length!==Number(data.total)) return [];
+  let groups=data.subjectGroups;
+  if (!groups || !groups.length) {
+    // Các bài cũ chia số câu đều cho từng môn.
+    const prefix='Thi tổ hợp · ';
+    if (!String(data.subject || '').startsWith(prefix)) return [];
+    const names=data.subject.slice(prefix.length).split(' + ');
+    const count=details.length/names.length;
+    if (!Number.isInteger(count)) return [];
+    groups=names.map((name,i)=>({name,start:i*count,count}));
+  }
+  const grade=({name,start,count})=>{
+    const part=details.slice(start,start+count);
+    const correct=part.filter(d=>d.isCorrect===true).length;
+    const blank=part.filter(d=>!d.selected).length;
+    return {name,start,count,correct,blank,wrong:count-correct-blank,
+      percent:Math.round(correct*10000/count)/100,score:Math.round(correct*1000/count)/100};
+  };
+  const rows=groups.map(grade);
+  rows.push(grade({name:'Toàn bài',start:0,count:details.length}));
+  return rows;
+}
+
+function showCombinedGrades(data) {
+  const old=$('combinedGrades');
+  if(old) old.remove();
+  const rows=combinedGrades(data);
+  if(!rows.length) return;
+  const total=rows[rows.length-1];
+  $('resultWrong').textContent=total.wrong;
+  const panel=document.createElement('section');
+  panel.id='combinedGrades';
+  panel.style.cssText='margin:16px 0 24px;text-align:left';
+  const add=(parent,tag,text,style)=>{
+    const el=document.createElement(tag);
+    el.textContent=text;
+    el.style.cssText=style||'';
+    parent.appendChild(el);
+    return el;
+  };
+  add(panel,'h3','KẾT QUẢ THEO MÔN','margin:0 0 10px;color:#07513d;font-size:18px');
+  const grid=add(panel,'div','','display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px');
+  rows.forEach(r=>{
+    const all=r===total;
+    const card=add(grid,'div','','padding:14px;border:1px solid #d8bc70;border-radius:12px;overflow-wrap:anywhere;'+
+      (all?'background:#07513d;color:white;grid-column:1/-1':'background:#fffdf6;color:#104c39'));
+    const title=add(card,'div','','display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap');
+    add(title,'strong',r.name,'font-size:18px');
+    add(title,'b',r.score.toFixed(2).replace('.',',')+' / 10','font-size:19px;color:'+(all?'#ffe38b':'#a22219'));
+    const pct=r.percent.toLocaleString('vi-VN',{maximumFractionDigits:2})+'%';
+    add(card,'div',(all?'':('Câu '+(r.start+1)+'–'+(r.start+r.count)+' · '))+'Đúng '+r.correct+'/'+r.count+' ('+pct+')','margin:8px 0;font-weight:700');
+    const bar=add(card,'div','','height:7px;overflow:hidden;border-radius:6px;background:'+(all?'#ffffff38':'#e0e8df'));
+    add(bar,'div','','height:100%;width:'+r.percent+'%;background:'+(all?'#f9d470':'#118353'));
+    add(card,'div','Sai '+r.wrong+' · Chưa trả lời '+r.blank,'margin-top:8px;font-size:15px');
+  });
+  $('resultTotal').closest('.stats-grid').after(panel);
+}
+
 function fillMixDetails(result) {
+  if (quizData.groups && quizData.groups.length) {
+    result.subjectGroups=quizData.groups.map(({name,start,count})=>({name,start,count}));
+  }
   (result.details || []).forEach((detail,i) => {
     const q = quizData.questions[i];
     if (!q) return;
@@ -3107,13 +3170,13 @@ async function finishOfflineAttempt() {
 
 /* KẾT QUẢ */
 
-async function showResult(data) {
+async function showResult(data, reviewing = false) {
   data = data || {};
 
   // CHỈ BỔ SUNG DỮ LIỆU CHO PHẦN XEM LẠI:
   // Dùng danh sách câu hỏi gốc của lượt làm để bảo đảm không thiếu câu.
   // Giữ nguyên phần dựng giao diện kết quả hiện có bên dưới.
-  const sourceQuestions = quizData && Array.isArray(quizData.questions)
+  const sourceQuestions = !reviewing && quizData && Array.isArray(quizData.questions)
     ? quizData.questions : [];
   const returnedDetails = (Array.isArray(data.details) ? data.details : []).map(function(item) {
     const q = sourceQuestions.find(function(question) {
@@ -3168,7 +3231,7 @@ async function showResult(data) {
   data.subject = data.subject || (quizData && quizData.subject) || '';
   data.mode = data.mode || (quizData && quizData.mode) || '';
   data.name = data.name || (quizData && quizData.name) || getStudentCode();
-  await saveCompletedAttempt(data);
+  if (!reviewing) await saveCompletedAttempt(data);
   clearInterval(draftSaveTimer);
   if (activeDraftKey) deleteSavedDraft(activeDraftKey).catch(console.warn);
   activeDraftKey = '';
@@ -3189,6 +3252,7 @@ async function showResult(data) {
   $('resultCorrect').textContent = data.correct;
   $('resultWrong').textContent = data.wrong;
   $('resultUnanswered').textContent = data.unanswered;
+  showCombinedGrades(data);
 
   if (data.syncMessage) {
     let syncBox = $('offlineSyncMessage');
@@ -3381,7 +3445,7 @@ async function showHistory() {
         review.className = 'secondary-button';
         review.style.marginTop = '8px';
         review.textContent = 'XEM LẠI BÀI ĐÃ LÀM';
-        review.onclick = () => showResult(result);
+        review.onclick = () => showResult(result, true);
         div.appendChild(review);
       }
       completedColumn.appendChild(div);
