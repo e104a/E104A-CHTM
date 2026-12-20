@@ -1879,7 +1879,7 @@ function showSection(id) {
   window.scrollTo(0, 0);
 }
 
-const releaseId = '20261220-2110';
+const releaseId = '20261220-2125';
 const revisionKey = 'E104A_ADMIN_REVISION_V2';
 let loadedRevision = '', pendingRevision = '', revisionBusy = false, releaseBusy = false;
 function lightUpdate(reason) {
@@ -2871,35 +2871,37 @@ function showCombinedGrades(data) {
   const old=$('combinedGrades');
   if(old) old.remove();
   const rows=combinedGrades(data);
-  if(!rows.length) return;
-  const total=rows[rows.length-1];
-  $('resultWrong').textContent=total.wrong;
-  const panel=document.createElement('section');
+  const score=$('resultScore');
+  if(!rows.length) {
+    score.style.removeProperty('display');
+    return;
+  }
+  score.style.setProperty('display','none','important');
+  $('resultWrong').textContent=rows[rows.length-1].wrong;
+  const panel=document.createElement('div');
   panel.id='combinedGrades';
-  panel.style.cssText='margin:16px 0 24px;text-align:left';
-  const add=(parent,tag,text,style)=>{
+  panel.setAttribute('aria-label','Điểm và tỷ lệ đúng theo môn');
+  panel.style.cssText='position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;max-width:990px;margin:12px auto;text-align:center';
+  function add(parent,tag,text,css){
     const el=document.createElement(tag);
     el.textContent=text;
-    el.style.cssText=style||'';
+    el.style.cssText=css;
     parent.appendChild(el);
     return el;
-  };
-  add(panel,'h3','KẾT QUẢ THEO MÔN','margin:0 0 10px;color:#07513d;font-size:18px');
-  const grid=add(panel,'div','','display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px');
-  rows.forEach(r=>{
-    const all=r===total;
-    const card=add(grid,'div','','padding:14px;border:1px solid #d8bc70;border-radius:12px;overflow-wrap:anywhere;'+
-      (all?'background:#07513d;color:white;grid-column:1/-1':'background:#fffdf6;color:#104c39'));
-    const title=add(card,'div','','display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap');
-    add(title,'strong',r.name,'font-size:18px');
-    add(title,'b',r.score.toFixed(2).replace('.',',')+' / 10','font-size:19px;color:'+(all?'#ffe38b':'#a22219'));
-    const pct=r.percent.toLocaleString('vi-VN',{maximumFractionDigits:2})+'%';
-    add(card,'div',(all?'':('Câu '+(r.start+1)+'–'+(r.start+r.count)+' · '))+'Đúng '+r.correct+'/'+r.count+' ('+pct+')','margin:8px 0;font-weight:700');
-    const bar=add(card,'div','','height:7px;overflow:hidden;border-radius:6px;background:'+(all?'#ffffff38':'#e0e8df'));
-    add(bar,'div','','height:100%;width:'+r.percent+'%;background:'+(all?'#f9d470':'#118353'));
-    add(card,'div','Sai '+r.wrong+' · Chưa trả lời '+r.blank,'margin-top:8px;font-size:15px');
+  }
+  rows.forEach((r,i)=>{
+    const all=i===rows.length-1;
+    const card=add(panel,'div','','padding:10px 12px;border:2px solid #eac661;border-radius:15px;box-shadow:0 4px 10px #00251a55;overflow-wrap:anywhere;'+
+      (all?'background:linear-gradient(135deg,#fff9e8,#f3d891);color:#563600':'background:#053d31;color:#fffbe8'));
+    add(card,'div',all?'TOÀN BÀI':r.name,'font-size:19px;font-weight:800;color:'+(all?'#684100':'#ffe28a'));
+    const marks=add(card,'div','','display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:4px 0');
+    add(marks,'strong',r.score.toFixed(2).replace('.',','),'font-size:clamp(31px,3vw,44px);line-height:1.1;color:'+(all?'#a40000':'white'));
+    add(marks,'b',r.percent.toLocaleString('vi-VN',{maximumFractionDigits:2})+'%','font-size:19px;border-radius:16px;padding:3px 10px;background:'+(all?'#07513d;color:white':'#ffe49b;color:#493000'));
+    const bar=add(card,'div','','height:5px;border-radius:4px;overflow:hidden;background:'+(all?'#d6bd86':'#ffffff33'));
+    add(bar,'div','','height:100%;width:'+r.percent+'%;background:'+(all?'#08744f':'#ffd360'));
+    add(card,'div','Đúng '+r.correct+'/'+r.count+' · Sai '+r.wrong+' · Bỏ trống '+r.blank,'font-size:15px;margin-top:6px');
   });
-  $('resultTotal').closest('.stats-grid').after(panel);
+  score.before(panel);
 }
 
 function fillMixDetails(result) {
